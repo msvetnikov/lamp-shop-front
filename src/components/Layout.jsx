@@ -1,27 +1,39 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import styles from './Layout.module.css';
 
 export default function Layout({ cartCount }) {
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <NavLink to="/" className="brand" aria-label="СветМаркет">
-          <span className="brand-mark">СМ</span>
+    <div className={styles.appShell}>
+      <header className={styles.siteHeader}>
+        <NavLink to="/" className={styles.brand} aria-label="СветМаркет">
+          <span className={styles.brandMark}>СМ</span>
           <span>СветМаркет</span>
         </NavLink>
-        <nav className="main-nav" aria-label="Основная навигация">
-          <NavLink to="/" end>
+        <nav className={styles.mainNav} aria-label="Основная навигация">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) =>
+              `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`.trim()
+            }
+          >
             Каталог
           </NavLink>
-          <NavLink to="/cart" className="cart-link">
+          <NavLink
+            to="/cart"
+            className={({ isActive }) =>
+              `${styles.navLink} ${styles.cartLink} ${isActive ? styles.navLinkActive : ''}`.trim()
+            }
+          >
             Корзина
-            <span className="cart-badge">{cartCount}</span>
+            <span className={styles.cartBadge}>{cartCount}</span>
           </NavLink>
         </nav>
       </header>
-      <main>
+      <main className={styles.main}>
         <Outlet />
       </main>
-      <footer className="site-footer">
+      <footer className={styles.siteFooter}>
         <span>СветМаркет</span>
         <span>Учебный frontend интернет-магазина на React</span>
       </footer>

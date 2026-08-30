@@ -1,38 +1,41 @@
-import { Link, Navigate, useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { Link, Navigate } from 'react-router-dom';
+import { selectLastOrder } from '../store/selectors.js';
+import common from '../ui/common.module.css';
 import { formatPrice } from '../utils.js';
+import styles from './ConfirmationPage.module.css';
 
 export default function ConfirmationPage() {
-  const { state } = useLocation();
-  const order = state?.order;
+  const order = useSelector(selectLastOrder);
 
   if (!order) {
     return <Navigate to="/" replace />;
   }
 
   return (
-    <section className="confirmation-page">
-      <div className="confirmation-panel">
-        <p className="eyebrow">Заказ создан</p>
+    <section className={styles.page}>
+      <div className={styles.panel}>
+        <p className={common.eyebrow}>Заказ создан</p>
         <h1>Спасибо, {order.customerName}</h1>
         <p>
           Номер заказа: <strong>{order.id}</strong>. Мы свяжемся с вами по телефону{' '}
           <strong>{order.customerPhone}</strong> для подтверждения доставки.
         </p>
-        <dl>
-          <div>
+        <dl className={common.summaryList}>
+          <div className={common.summaryRow}>
             <dt>Статус</dt>
-            <dd>NEW</dd>
+            <dd>{order.status}</dd>
           </div>
-          <div>
+          <div className={common.summaryRow}>
             <dt>Сумма</dt>
-            <dd>{formatPrice(order.total)}</dd>
+            <dd>{formatPrice(order.totalAmount)}</dd>
           </div>
-          <div>
+          <div className={common.summaryRow}>
             <dt>Адрес</dt>
-            <dd>{order.deliveryAddress}</dd>
+            <dd>{order.deliveryAddress || '—'}</dd>
           </div>
         </dl>
-        <Link className="primary-button as-link" to="/">
+        <Link className={`${common.primaryButton} ${common.asLink}`} to="/">
           Вернуться в каталог
         </Link>
       </div>

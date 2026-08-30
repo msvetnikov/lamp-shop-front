@@ -1,6 +1,17 @@
 import { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { calculateCartTotal, formatPrice } from '../utils.js';
+import { createOrder } from '../store/ordersSlice.js';
+import {
+  selectCartCount,
+  selectCartItemsDetailed,
+  selectCartTotal,
+  selectOrdersError,
+  selectOrdersStatus
+} from '../store/selectors.js';
+import common from '../ui/common.module.css';
+import { formatPrice } from '../utils.js';
+import styles from './CheckoutPage.module.css';
 
 const initialForm = {
   customerName: '',
@@ -10,13 +21,28 @@ const initialForm = {
   payment: 'card'
 };
 
-export default function CheckoutPage({ items, onSubmitOrder }) {
+export default function CheckoutPage() {
   const [form, setForm] = useState(initialForm);
   const navigate = useNavigate();
-  const total = calculateCartTotal(items);
+  const dispatch = useDispatch();
+  const items = useSelector(selectCartItemsDetailed);
+  const cartCount = useSelector(selectCartCount);
+  const total = useSelector(selectCartTotal);
+  const orderStatus = useSelector(selectOrdersStatus);
+  const orderError = useSelector(selectOrdersError);
+  const isSubmitting = orderStatus === 'loading';
+
+  if (cartCount === 0) {
+    return <Navigate to="/cart" replace />;
+  }
 
   if (items.length === 0) {
-    return <Navigate to="/cart" replace />;
+    return (
+      <section className={common.emptyState}>
+        <h1>Загружаем корзину…</h1>
+        <p className={common.muted}>Подтягиваем актуальные данные по товарам.</p>
+      </section>
+    );
   }
 
   function handleChange(event) {
@@ -24,20 +50,25 @@ export default function CheckoutPage({ items, onSubmitOrder }) {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    const order = onSubmitOrder(form);
-    navigate('/order-confirmation', { state: { order } });
+    try {
+      await dispatch(createOrder(form)).unwrap();
+      navigate('/order-confirmation');
+    } catch {
+      // Order creation errors are handled via redux state.
+    }
   }
 
   return (
-    <section className="checkout-page">
-      <form className="checkout-form" onSubmit={handleSubmit}>
-        <Link to="/cart" className="text-link">
+    <section className={styles.page}>
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <Link to="/cart" className={common.textLink}>
           Назад в корзину
         </Link>
-        <p className="eyebrow">Оформление</p>
+        <p className={common.eyebrow}>Оформление</p>
         <h1>Контактные данные</h1>
+        {orderError && <div className={styles.error}>{orderError}</div>}
         <label>
           Имя
           <input
@@ -82,7 +113,7 @@ export default function CheckoutPage({ items, onSubmitOrder }) {
         </label>
         <fieldset>
           <legend>Оплата</legend>
-          <label className="radio-row">
+          <label className={styles.radioRow}>
             <input
               type="radio"
               name="payment"
@@ -92,7 +123,7 @@ export default function CheckoutPage({ items, onSubmitOrder }) {
             />
             Картой при получении
           </label>
-          <label className="radio-row">
+          <label className={styles.radioRow}>
             <input
               type="radio"
               name="payment"
@@ -103,15 +134,15 @@ export default function CheckoutPage({ items, onSubmitOrder }) {
             Наличными курьеру
           </label>
         </fieldset>
-        <button className="primary-button wide" type="submit">
-          Подтвердить заказ
+        <button className={`${common.primaryButton} ${common.wide}`} type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Отправляем заказ…' : 'Подтвердить заказ'}
         </button>
       </form>
-      <aside className="summary-panel">
+      <aside className={common.summaryPanel}>
         <h2>Состав заказа</h2>
-        <ul className="checkout-items">
+        <ul className={styles.items}>
           {items.map((item) => (
-            <li key={item.id}>
+            <li className={styles.itemRow} key={item.id}>
               <span>
                 {item.name} x {item.quantity}
               </span>
@@ -119,7 +150,7 @@ export default function CheckoutPage({ items, onSubmitOrder }) {
             </li>
           ))}
         </ul>
-        <div className="summary-total">
+        <div className={common.summaryTotal}>
           <span>Итого</span>
           <strong>{formatPrice(total)}</strong>
         </div>
