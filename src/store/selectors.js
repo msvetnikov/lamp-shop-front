@@ -36,3 +36,23 @@ export const selectCartTotal = createSelector([selectCartItemsDetailed], (items)
 export const selectOrdersStatus = (state) => state.orders.status;
 export const selectOrdersError = (state) => state.orders.error;
 export const selectLastOrder = (state) => state.orders.lastOrder;
+
+export const selectAuthToken = (state) => state.auth.token;
+export const selectAuthProfile = (state) => state.auth.profile;
+export const selectAuthStatus = (state) => state.auth.status;
+export const selectAuthError = (state) => state.auth.error;
+export const selectIsAuthenticated = (state) => Boolean(state.auth.token);
+
+export const selectAdminProducts = (state) => state.adminProducts.items;
+export const selectAdminProductsStatus = (state) => state.adminProducts.status;
+export const selectAdminProductsError = (state) => state.adminProducts.error;
+export const selectAdminProductsMutationStatus = (state) =>
+    state.adminProducts.mutationStatus;
+export const selectAdminProductsMutationError = (state) =>
+    state.adminProducts.mutationError;
+
+export const selectAdminOrders = (state) => state.adminOrders.items;
+export const selectAdminOrdersStatus = (state) => state.adminOrders.status;
+export const selectAdminOrdersError = (state) => state.adminOrders.error;
+export const selectAdminOrdersUpdateStatus = (state) => state.adminOrders.updateStatus;
+export const selectAdminOrdersUpdateError = (state) => state.adminOrders.updateError;

@@ -1,0 +1,65 @@
+.page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 48px 16px;
+}
+
+.card {
+    width: min(460px, 100%);
+    display: grid;
+    gap: 18px;
+    padding: 32px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    animation: riseIn 0.6s ease;
+}
+
+.header {
+    display: grid;
+    gap: 6px;
+}
+
+.form {
+    display: grid;
+    gap: 14px;
+}
+
+.error {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(184, 66, 44, 0.35);
+    background: rgba(184, 66, 44, 0.08);
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+.helper {
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    background: #f7f1e8;
+    color: var(--muted);
+    font-size: 13px;
+    display: grid;
+    gap: 4px;
+}
+
+.helper span {
+    font-weight: 800;
+    color: var(--text);
+}
+
+@keyframes riseIn {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

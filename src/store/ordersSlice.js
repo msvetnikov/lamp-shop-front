@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { fetchJson, ORDERS_BASE_URL } from '../api/client.js';
+import { fetchJsonWithAuth, ORDERS_BASE_URL, STORE_TOKEN } from '../api/client.js';
 import { clearCart } from './cartSlice.js';
 
 function toNumber(value, fallback = 0) {
@@ -7,7 +7,7 @@ function toNumber(value, fallback = 0) {
     return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-function normalizeOrder(order) {
+export function normalizeOrder(order) {
     return {
         id: order.id,
         status: order.status,
@@ -51,7 +51,8 @@ export const createOrder = createAsyncThunk(
         };
 
         try {
-            const data = await fetchJson(`${ORDERS_BASE_URL}/orders`, {
+            const authToken = state.auth?.token || STORE_TOKEN;
+            const data = await fetchJsonWithAuth(`${ORDERS_BASE_URL}/orders`, authToken, {
                 method: 'POST',
                 body: JSON.stringify(payload)
             });

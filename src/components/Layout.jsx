@@ -28,6 +28,14 @@ export default function Layout({ cartCount }) {
             Корзина
             <span className={styles.cartBadge}>{cartCount}</span>
           </NavLink>
+          <NavLink
+            to="/admin"
+            className={({ isActive }) =>
+              `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`.trim()
+            }
+          >
+            Админ
+          </NavLink>
         </nav>
       </header>
       <main className={styles.main}>

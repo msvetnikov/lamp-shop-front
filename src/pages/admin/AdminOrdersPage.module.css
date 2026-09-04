@@ -1,0 +1,143 @@
+.page {
+    display: grid;
+    gap: 24px;
+}
+
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.secondaryButton {
+    min-height: 42px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.secondaryButton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.list {
+    display: grid;
+    gap: 16px;
+}
+
+.card {
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: 0 12px 26px rgba(36, 33, 31, 0.08);
+    display: grid;
+    gap: 16px;
+}
+
+.cardHeader {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: center;
+}
+
+.meta {
+    display: grid;
+    gap: 4px;
+}
+
+.orderId {
+    font-weight: 800;
+}
+
+.date {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.customer {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.statusControls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+}
+
+.statusControls select {
+    min-width: 180px;
+}
+
+.details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #f7f1e8;
+}
+
+.label {
+    margin: 0 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+}
+
+.items {
+    display: grid;
+    gap: 10px;
+}
+
+.itemRow {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+}
+
+.error {
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(184, 66, 44, 0.35);
+    background: rgba(184, 66, 44, 0.08);
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+.emptyState {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px dashed var(--line);
+    color: var(--muted);
+    font-weight: 600;
+}
+
+@media (max-width: 980px) {
+    .details {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .itemRow {
+        grid-template-columns: 1fr;
+    }
+}

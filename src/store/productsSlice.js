@@ -67,7 +67,7 @@ function deriveCategory(sku, name) {
     return 'ЛАМПЫ';
 }
 
-function normalizeProduct(product) {
+export function normalizeProduct(product) {
     return {
         id: product.id,
         name: product.name ?? 'Без названия',

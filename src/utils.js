@@ -13,3 +13,15 @@ export function formatPrice(value) {
 export function calculateCartTotal(items) {
   return items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
 }
+
+export function formatDateTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return '—';
+  }
+
+  return new Intl.DateTimeFormat('ru-RU', {
+    dateStyle: 'medium',
+    timeStyle: 'short'
+  }).format(date);
+}

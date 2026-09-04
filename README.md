@@ -11,20 +11,43 @@
 - страница подтверждения заказа;
 - адаптивная верстка для мобильных и desktop-экранов.
 - глобальное состояние товаров, корзины и заказов через Redux.
+- админ-панель для управления товарами и заказами.
 
 ## Подключение микросервисов
+
+Репозиторий с микросервисами: <https://github.com/msvetnikov/lamp-shop-ms>
 
 По умолчанию фронтенд обращается к сервисам по адресам:
 
 - товары: http://localhost:8001
 - заказы: http://localhost:8002
+- аутентификация: http://localhost:8000
 
 При необходимости можно переопределить адреса через переменные окружения Vite:
 
 ```
 VITE_PRODUCTS_API_URL=http://localhost:8001
 VITE_ORDERS_API_URL=http://localhost:8002
+VITE_AUTH_API_URL=http://localhost:8000
+VITE_STORE_TOKEN=<jwt-for-storefront>
 ```
+
+## Админ-панель
+
+Маршрут панели управления: `/admin`.
+
+Доступные сценарии:
+
+- вход по логину и паролю (JWT);
+- управление товарами (просмотр, создание, редактирование, удаление);
+- просмотр заказов и изменение статусов.
+
+Ожидаемые эндпоинты:
+
+- `POST /auth/login` — вернуть JWT в `access_token`/`token`.
+- `GET /products`, `POST /products`, `PATCH /products/:id`, `DELETE /products/:id` — все запросы только с JWT.
+- `GET /orders`, `PATCH /orders/:id` — все запросы только с JWT.
+- `POST /orders` — оформление заказа требует JWT, используйте `VITE_STORE_TOKEN`.
 
 ## Запуск
 
