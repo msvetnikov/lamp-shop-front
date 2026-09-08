@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { fetchJsonWithAuth, PRODUCTS_BASE_URL } from '../api/client.js';
-import { normalizeProduct } from './productsSlice.js';
+import { fetchJsonWithAuth, fetchPages, PRODUCTS_BASE_URL } from '../api/client.js';
+import { normalizeProduct } from '../catalog.js';
 
 function toNumber(value, fallback = 0) {
     const parsed = Number(value);
@@ -28,10 +28,7 @@ export const fetchAdminProducts = createAsyncThunk(
         }
 
         try {
-            const data = await fetchJsonWithAuth(
-                `${PRODUCTS_BASE_URL}/products?limit=100&offset=0`,
-                token
-            );
+            const data = await fetchPages(PRODUCTS_BASE_URL + '/products', token);
             return Array.isArray(data) ? data.map(normalizeProduct) : [];
         } catch (error) {
             return rejectWithValue(error.message ?? 'Не удалось загрузить товары');

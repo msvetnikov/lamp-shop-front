@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
-import { fetchJsonWithAuth, ORDERS_BASE_URL } from '../api/client.js';
+import { fetchJsonWithAuth, fetchPages, ORDERS_BASE_URL } from '../api/client.js';
 import { normalizeOrder } from './ordersSlice.js';
 
 export const fetchAdminOrders = createAsyncThunk(
@@ -11,7 +11,7 @@ export const fetchAdminOrders = createAsyncThunk(
         }
 
         try {
-            const data = await fetchJsonWithAuth(`${ORDERS_BASE_URL}/orders?limit=100&offset=0`, token);
+            const data = await fetchPages(ORDERS_BASE_URL + '/orders', token);
             return Array.isArray(data) ? data.map(normalizeOrder) : [];
         } catch (error) {
             return rejectWithValue(error.message ?? 'Не удалось загрузить заказы');

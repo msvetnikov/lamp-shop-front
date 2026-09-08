@@ -1,8 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { addItem } from '../store/cartSlice.js';
-import { fetchProductById } from '../store/productsSlice.js';
 import { selectProductById, selectProductsError, selectProductsStatus } from '../store/selectors.js';
 import common from '../ui/common.module.css';
 import { formatPrice } from '../utils.js';
@@ -15,12 +14,6 @@ export default function ProductPage() {
   const status = useSelector(selectProductsStatus);
   const error = useSelector(selectProductsError);
 
-  useEffect(() => {
-    if (!product && productId) {
-      dispatch(fetchProductById(productId));
-    }
-  }, [dispatch, product, productId]);
-
   const specs = useMemo(() => {
     if (!product) return [];
     return [
@@ -30,7 +23,7 @@ export default function ProductPage() {
     ];
   }, [product]);
 
-  if (status === 'loading' && !product) {
+  if ((status === 'idle' || status === 'loading') && !product) {
     return (
       <section className={common.emptyState}>
         <h1>Загружаем товар…</h1>

@@ -6,12 +6,13 @@ export function formatPrice(value) {
   return new Intl.NumberFormat('ru-RU', {
     style: 'currency',
     currency: 'RUB',
-    maximumFractionDigits: 0
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
   }).format(amount);
 }
 
 export function calculateCartTotal(items) {
-  return items.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
+  return items.reduce((sum, item) => sum + Math.round(item.price * 100) * item.quantity, 0) / 100;
 }
 
 export function formatDateTime(value) {

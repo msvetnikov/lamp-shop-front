@@ -1,63 +1,63 @@
-const DEFAULT_PRODUCTS_URL = 'http://localhost:8001';
-const DEFAULT_ORDERS_URL = 'http://localhost:8002';
-const DEFAULT_AUTH_URL = 'http://localhost:8000';
+export const PRODUCTS_BASE_URL = import.meta.env?.VITE_PRODUCTS_API_URL ?? 'http://127.0.0.1:8001';
+export const ORDERS_BASE_URL = import.meta.env?.VITE_ORDERS_API_URL ?? 'http://127.0.0.1:8002';
+export const AUTH_BASE_URL = import.meta.env?.VITE_AUTH_API_URL ?? 'http://127.0.0.1:8000';
+export const STORE_TOKEN = import.meta.env?.VITE_STORE_TOKEN ?? '';
 
-export const PRODUCTS_BASE_URL = import.meta.env.VITE_PRODUCTS_API_URL ?? DEFAULT_PRODUCTS_URL;
-export const ORDERS_BASE_URL = import.meta.env.VITE_ORDERS_API_URL ?? DEFAULT_ORDERS_URL;
-export const AUTH_BASE_URL = import.meta.env.VITE_AUTH_API_URL ?? DEFAULT_AUTH_URL;
-export const STORE_TOKEN = import.meta.env.VITE_STORE_TOKEN ?? '';
-
-class ApiError extends Error {
-    constructor(message, status) {
-        super(message);
-        this.name = 'ApiError';
-        this.status = status;
-    }
-}
-
-async function parseJson(response) {
-    const text = await response.text();
-    if (!text) return null;
-    try {
-        return JSON.parse(text);
-    } catch {
-        return text;
-    }
-}
+const messages = {
+  'Invalid credentials': 'Неверный логин или пароль.',
+  'Product SKU already exists': 'Товар с таким артикулом уже есть.',
+  'Product not found': 'Товар больше не продаётся.',
+  'Insufficient stock': 'Количество на складе изменилось. Проверьте корзину.',
+  'Product is inactive': 'Один из товаров снят с продажи. Проверьте корзину.',
+  'Price changed': 'Цена изменилась. Проверьте новую сумму заказа.',
+  'Order already closed': 'Этот заказ уже закрыт.'
+};
 
 export async function fetchJson(url, options = {}) {
-    const response = await fetch(url, {
-        ...options,
-        headers: {
-            'Content-Type': 'application/json',
-            ...(options.headers ?? {})
-        }
+  let response;
+  try {
+    response = await fetch(url, {
+      signal: AbortSignal.timeout(15000),
+      ...options,
+      headers: {
+        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...options.headers
+      }
     });
-
-    const data = await parseJson(response);
-
-    if (!response.ok) {
-        const detail = data && typeof data === 'object' ? data.detail ?? data.message : null;
-        const message =
-            typeof detail === 'string'
-                ? detail
-                : detail
-                    ? JSON.stringify(detail)
-                    : response.statusText || 'Request failed';
-        throw new ApiError(message, response.status);
-    }
-
-    return data;
+  } catch {
+    throw new Error('Сервис недоступен. Проверьте соединение и попробуйте ещё раз.');
+  }
+  if (response.status === 204) return null;
+  const data = await response.json().catch(() => null);
+  if (!response.ok || data == null) {
+    const fallback = response.status === 422
+      ? 'Проверьте заполненные поля.'
+      : 'Не удалось выполнить запрос. Попробуйте ещё раз.';
+    const error = new Error(messages[data?.detail] || fallback);
+    error.status = response.status;
+    throw error;
+  }
+  return data;
 }
 
-export async function fetchJsonWithAuth(url, token, options = {}) {
-    const headers = {
-        ...(options.headers ?? {}),
-        ...(token ? { Authorization: `Bearer ${token}` } : {})
-    };
+export function fetchJsonWithAuth(url, token, options = {}) {
+  return fetchJson(url, {
+    ...options,
+    headers: {
+      ...options.headers,
+      ...(token ? { Authorization: 'Bearer ' + token } : {})
+    }
+  });
+}
 
-    return fetchJson(url, {
-        ...options,
-        headers
-    });
+export async function fetchPages(url, token) {
+  const pageSize = 100;
+  const separator = url.includes('?') ? '&' : '?';
+  const items = [];
+  for (let offset = 0; ; offset += pageSize) {
+    const page = await fetchJsonWithAuth(url + separator + 'limit=' + pageSize + '&offset=' + offset, token);
+    if (!Array.isArray(page)) throw new Error('Не удалось загрузить список.');
+    items.push(...page);
+    if (page.length < pageSize) return items;
+  }
 }

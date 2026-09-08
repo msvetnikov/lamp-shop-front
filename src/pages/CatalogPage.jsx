@@ -1,137 +1,133 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import { ArrowRight, ArrowUpDown, ChevronDown, Heart, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { availableSockets, filterProducts, itemCount, temperatureNames } from '../catalog.js';
+import { fetchProducts } from '../store/productsSlice.js';
 import ProductCard from '../components/ProductCard.jsx';
-import { addItem, decreaseQuantity, increaseQuantity } from '../store/cartSlice.js';
-import {
-  selectCartItems,
-  selectProducts,
-  selectProductsError,
-  selectProductsStatus
-} from '../store/selectors.js';
+import FilterDialog from '../components/FilterDialog.jsx';
 import common from '../ui/common.module.css';
 import styles from './CatalogPage.module.css';
 
-export default function CatalogPage() {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState('Все');
-  const [sort, setSort] = useState('newest');
+export default function CatalogPage({ favorites = false }) {
+  const [open, setOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const { pathname, search } = useLocation();
+  const filters = Object.fromEntries(params);
   const dispatch = useDispatch();
-  const products = useSelector(selectProducts);
-  const cartItems = useSelector(selectCartItems);
-  const status = useSelector(selectProductsStatus);
-  const error = useSelector(selectProductsError);
-
-  const categories = useMemo(
-    () => ['Все', ...new Set(products.map((product) => product.category))],
-    [products]
-  );
-
-  const cartMap = useMemo(
-    () => new Map(cartItems.map((item) => [item.productId, item.quantity])),
-    [cartItems]
-  );
-
-  const visibleProducts = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
-    const filtered = products.filter((product) => {
-      const matchesCategory = category === 'Все' || product.category === category;
-      const matchesQuery =
-        product.name.toLowerCase().includes(normalizedQuery) ||
-        product.description.toLowerCase().includes(normalizedQuery) ||
-        product.sku.toLowerCase().includes(normalizedQuery);
-      return matchesCategory && matchesQuery;
-    });
-
-    return [...filtered].sort((a, b) => {
-      if (sort === 'price-asc') return a.price - b.price;
-      if (sort === 'price-desc') return b.price - a.price;
-      return new Date(b.createdAt) - new Date(a.createdAt);
-    });
-  }, [category, query, sort, products]);
-
-  const handleAddToCart = (product) => {
-    dispatch(addItem({ productId: product.id, maxQuantity: product.stock }));
+  const { status, items } = useSelector(state => state.products);
+  const saved = useSelector(state => state.favorites);
+  const products = favorites ? items.filter(product => saved.includes(product.id)) : items;
+  const visible = filterProducts(products, filters);
+  const loading = status === 'loading' || status === 'idle';
+  const emptyFavorites = favorites && !products.length;
+  const active = {
+    light: temperatureNames[filters.light],
+    watts: filters.watts && filters.watts.replace('.', ',') + ' Вт',
+    min: filters.min && 'От ' + filters.min + ' ₽',
+    max: filters.max && 'До ' + filters.max + ' ₽',
+    stock: filters.stock && 'В наличии'
   };
 
-  const handleIncrease = (product) => {
-    dispatch(increaseQuantity({ productId: product.id, maxQuantity: product.stock }));
-  };
+  function update(values) {
+    setParams(Object.fromEntries(Object.entries(values).filter(([, value]) => value)));
+  }
 
-  const handleDecrease = (productId) => {
-    dispatch(decreaseQuantity(productId));
-  };
+  function apply(values) {
+    update(values);
+    setOpen(false);
+    document.getElementById('catalog').scrollIntoView();
+  }
 
   return (
     <>
-      <section className={styles.hero}>
-        <div className={styles.heroContent}>
-          <p className={`${common.eyebrow} ${styles.heroEyebrow}`}>
-            Интернет-магазин лампочек
-          </p>
-          <h1>Лампочки для дома, учебы и работы</h1>
-          <p>
-            Каталог подключен к микросервису товаров — можно искать, фильтровать и сразу
-            добавлять позиции в корзину.
-          </p>
-        </div>
-      </section>
-
-      <section className={styles.toolbar} aria-label="Фильтры каталога">
-        <label>
-          Поиск
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Название, SKU или описание"
-          />
-        </label>
-        <label>
-          Серия
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            {categories.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Сортировка
-          <select value={sort} onChange={(event) => setSort(event.target.value)}>
-            <option value="newest">Сначала новые</option>
-            <option value="price-asc">Сначала дешевле</option>
-            <option value="price-desc">Сначала дороже</option>
-          </select>
-        </label>
-      </section>
-
-      {status === 'loading' && (
-        <div className={styles.statePanel}>Загружаем каталог из микросервиса товаров…</div>
-      )}
-
-      {status === 'failed' && (
-        <div className={styles.statePanel}>Не удалось загрузить товары: {error}</div>
-      )}
-
-      <section className={styles.grid} aria-label="Каталог товаров">
-        {visibleProducts.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            quantityInCart={cartMap.get(product.id) ?? 0}
-            onAdd={handleAddToCart}
-            onIncrease={handleIncrease}
-            onDecrease={handleDecrease}
-          />
-        ))}
-      </section>
-
-      {status === 'succeeded' && visibleProducts.length === 0 && (
-        <section className={common.emptyState}>
-          <h2>Ничего не найдено</h2>
-          <p>Попробуйте изменить запрос или выбрать другой тип лампочки.</p>
+      {!favorites && !filters.q && (
+        <section className={styles.hero}>
+          <h1>Свет для дома</h1>
+          <p>Подберите лампу по цоколю, мощности<br /> и оттенку света</p>
+          <button type="button" disabled={!products.length} onClick={() => setOpen(true)}>
+            Подобрать лампу <ArrowRight size={19} />
+          </button>
         </section>
       )}
+
+      <section id="catalog" className={styles.catalog} aria-label={favorites ? 'Избранное' : 'Каталог ламп'}>
+        <div className={styles.heading}>
+          <div className={styles.title}>
+            {favorites || filters.q ? <h1>{favorites ? 'Избранное' : 'Результаты поиска'}</h1> : <h2>Каталог ламп</h2>}
+            {status === 'succeeded' && <span aria-live="polite">{itemCount(visible.length)}</span>}
+          </div>
+          {products.length > 0 && (
+            <div className={styles.sort}>
+              <ArrowUpDown size={17} />
+              <select aria-label="Сортировка" value={filters.sort || ''}
+                onChange={event => update({ ...filters, sort: event.target.value })}>
+                <option value="">Сначала новые</option>
+                <option value="asc">Сначала дешевле</option>
+                <option value="desc">Сначала дороже</option>
+                <option value="power">По мощности</option>
+              </select>
+              <ChevronDown size={16} />
+            </div>
+          )}
+        </div>
+
+        {products.length > 0 && (
+          <div className={styles.tools}>
+            <div className={styles.sockets} role="group" aria-label="Цоколь">
+              {['', ...availableSockets(products)].map(socket => (
+                <button type="button" key={socket} aria-pressed={(filters.socket || '') === socket}
+                  onClick={() => update({ ...filters, socket })}>
+                  {socket || 'Все лампы'}
+                </button>
+              ))}
+            </div>
+            <button type="button" className={styles.filters} onClick={() => setOpen(true)}>
+              <SlidersHorizontal size={17} /> Фильтры
+            </button>
+          </div>
+        )}
+
+        {Object.values(active).some(Boolean) && (
+          <div className={styles.active}>
+            {Object.entries(active).map(([key, label]) => label && (
+              <button type="button" key={key} onClick={() => update({ ...filters, [key]: '' })}>
+                {label}<X size={15} />
+              </button>
+            ))}
+            <button className={common.linkButton} onClick={() => update({ q: filters.q, sort: filters.sort })}>
+              Сбросить фильтры
+            </button>
+          </div>
+        )}
+
+        {status === 'failed' ? (
+          <section className={common.emptyState} role="alert">
+            <h2>Не удалось загрузить каталог</h2>
+            <p>Проверьте соединение и попробуйте ещё раз.</p>
+            <button className={common.primaryButton} onClick={() => dispatch(fetchProducts())}>Повторить</button>
+          </section>
+        ) : loading && !items.length ? (
+          <div className={styles.grid} aria-label="Загружаем лампы" aria-busy="true">
+            {[1, 2, 3, 4].map(i => <div key={i} className={styles.skeleton} />)}
+          </div>
+        ) : visible.length ? (
+          <div className={styles.grid}>
+            {visible.map((product, index) => (
+              <ProductCard key={product.id} product={product} eager={index < 4} back={pathname + search} />
+            ))}
+          </div>
+        ) : (
+          <section className={common.emptyState}>
+            {emptyFavorites ? <Heart size={38} /> : <SearchX size={38} />}
+            <h2>{emptyFavorites ? 'В избранном пока пусто' : 'Ничего не найдено'}</h2>
+            <p>{emptyFavorites ? 'Нажмите на сердце в карточке, чтобы сохранить лампу.' : 'Попробуйте другой запрос или измените фильтры.'}</p>
+            {emptyFavorites ? <Link className={common.primaryButton} to="/">Перейти в каталог</Link> :
+              <button className={common.primaryButton} onClick={() => update({})}>Сбросить поиск и фильтры</button>}
+          </section>
+        )}
+      </section>
+      {open && <FilterDialog products={products} filters={filters} onApply={apply} onClose={() => setOpen(false)} />}
     </>
   );
 }
