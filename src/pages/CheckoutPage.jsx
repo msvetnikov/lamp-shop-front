@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { createOrder } from '../store/ordersSlice.js';
 import {
-  selectCartCount,
+  selectCartReady,
   selectCartItemsDetailed,
   selectCartTotal,
   selectOrdersError,
@@ -26,17 +26,18 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const items = useSelector(selectCartItemsDetailed);
-  const cartCount = useSelector(selectCartCount);
+  const ready = useSelector(selectCartReady);
+  const productsStatus = useSelector(state => state.products.status);
   const total = useSelector(selectCartTotal);
   const orderStatus = useSelector(selectOrdersStatus);
   const orderError = useSelector(selectOrdersError);
   const isSubmitting = orderStatus === 'loading';
 
-  if (cartCount === 0) {
+  if (!ready && !['idle', 'loading'].includes(productsStatus)) {
     return <Navigate to="/cart" replace />;
   }
 
-  if (items.length === 0) {
+  if (!ready) {
     return (
       <section className={common.emptyState}>
         <h1>Загружаем корзину…</h1>

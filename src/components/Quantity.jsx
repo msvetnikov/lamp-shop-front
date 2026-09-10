@@ -11,7 +11,7 @@ export default function Quantity({ product, quantity }) {
         {quantity === 1 ? <Trash2 size={16} /> : <Minus size={17} />}
       </button>
       <span aria-live="polite">{quantity}</span>
-      <button type="button" aria-label="Увеличить количество" disabled={quantity >= product.stock}
+      <button type="button" aria-label="Увеличить количество" disabled={quantity >= Math.min(product.stock, 9999)}
         onClick={() => dispatch(increaseQuantity({ productId: product.id, maxQuantity: product.stock }))}>
         <Plus size={17} />
       </button>

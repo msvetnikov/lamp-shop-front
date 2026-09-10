@@ -19,18 +19,24 @@ export const selectCartItemsDetailed = createSelector(
     [selectCartItems, selectProducts],
     (items, products) => {
         const productMap = new Map(products.map((product) => [product.id, product]));
-        return items
-            .map((item) => {
-                const product = productMap.get(item.productId);
-                if (!product) return null;
-                return { ...product, quantity: item.quantity };
-            })
-            .filter(Boolean);
+        return items.map(({ productId, quantity }) => {
+            const product = productMap.get(productId);
+            if (!product?.isActive) {
+                return { id: productId, name: 'Товар снят с продажи', quantity, stock: 0, price: 0 };
+            }
+            return { ...product, quantity };
+        });
     }
 );
 
 export const selectCartTotal = createSelector([selectCartItemsDetailed], (items) =>
-    calculateCartTotal(items)
+    calculateCartTotal(items.filter(item => item.stock > 0))
+);
+
+export const selectCartReady = createSelector(
+    [selectCartItemsDetailed, selectProductsStatus],
+    (items, status) => status === 'succeeded' && items.length > 0 &&
+        items.every(item => item.quantity > 0 && item.quantity <= item.stock)
 );
 
 export const selectOrdersStatus = (state) => state.orders.status;

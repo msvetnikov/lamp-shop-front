@@ -5,7 +5,7 @@ const CART_STORAGE_KEY = 'lamp-store-cart';
 function clampQuantity(value, maxQuantity) {
     const safeValue = Number.isFinite(value) ? value : 1;
     const safeMax = Number.isFinite(maxQuantity) ? maxQuantity : safeValue;
-    return Math.max(1, Math.min(safeValue, safeMax));
+    return Math.max(1, Math.min(safeValue, safeMax, 9999));
 }
 
 export function loadCartState() {
@@ -20,7 +20,8 @@ export function loadCartState() {
                 productId: item?.productId ?? item?.id,
                 quantity: Number(item?.quantity)
             }))
-            .filter((item) => item.productId && item.quantity > 0);
+            .filter((item) => typeof item.productId === 'string' && item.productId &&
+                Number.isSafeInteger(item.quantity) && item.quantity > 0);
 
         return { items };
     } catch {

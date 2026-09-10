@@ -34,7 +34,6 @@ export function normalizeProduct(row) {
     isActive: row.is_active,
     createdAt: row.created_at,
     socket, watts, kelvin,
-    category: socket,
     shortDescription: specs.filter(Boolean).join(' · ') || row.sku,
     imageUrl: photo,
     preview: shape ? '/images/' + shape + '.webp' : photo

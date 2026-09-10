@@ -32,7 +32,7 @@ function SearchBox() {
     }}>
       <button type="submit" aria-label="Найти"><Search size={20} /></button>
       <input value={value} onChange={event => change(event.target.value)} aria-label="Поиск ламп"
-        placeholder="Поиск по названию, цоколю или артикулу" />
+        placeholder="Название, цоколь или артикул" />
       {value && <button type="button" aria-label="Очистить поиск" onClick={() => change('')}><X size={19} /></button>}
     </form>
   );
