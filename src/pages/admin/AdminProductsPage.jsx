@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
     createAdminProduct,
@@ -24,6 +24,9 @@ const emptyDraft = {
     price: '',
     stock: '',
     imageUrl: '',
+    socket: '',
+    watts: '',
+    kelvin: '',
     isActive: true
 };
 
@@ -35,13 +38,12 @@ export default function AdminProductsPage() {
     const mutationStatus = useSelector(selectAdminProductsMutationStatus);
     const mutationError = useSelector(selectAdminProductsMutationError);
     const [draft, setDraft] = useState(emptyDraft);
+    const formRef = useRef(null);
     const [editingId, setEditingId] = useState(null);
 
     useEffect(() => {
-        if (status === 'idle') {
-            dispatch(fetchAdminProducts());
-        }
-    }, [dispatch, status]);
+        dispatch(fetchAdminProducts());
+    }, [dispatch]);
 
     function handleChange(event) {
         const { name, value, type, checked } = event.target;
@@ -52,6 +54,8 @@ export default function AdminProductsPage() {
     }
 
     function handleEdit(product) {
+        formRef.current.scrollIntoView({ block: 'center' });
+        formRef.current.elements.name.focus({ preventScroll: true });
         setEditingId(product.id);
         setDraft({
             name: product.name ?? '',
@@ -60,6 +64,9 @@ export default function AdminProductsPage() {
             price: product.price ?? '',
             stock: product.stock ?? '',
             imageUrl: product.imageUrl ?? '',
+            socket: product.socket ?? '',
+            watts: product.watts ?? '',
+            kelvin: product.kelvin ?? '',
             isActive: Boolean(product.isActive)
         });
     }
@@ -85,9 +92,10 @@ export default function AdminProductsPage() {
     }
 
     async function handleDelete(productId) {
-        if (!window.confirm('Удалить товар?')) return;
+        if (!window.confirm('Снять товар с продажи? Он останется в панели управления.')) return;
         try {
             await dispatch(deleteAdminProduct(productId)).unwrap();
+            if (editingId === productId) handleCancel();
         } catch {
             // Errors handled in redux.
         }
@@ -110,11 +118,7 @@ export default function AdminProductsPage() {
                     >
                         {status === 'loading' ? 'Обновляем…' : 'Обновить'}
                     </button>
-                    {editingId && (
-                        <button className={styles.secondaryButton} type="button" onClick={handleCancel}>
-                            Сбросить форму
-                        </button>
-                    )}
+
                 </div>
             </header>
 
@@ -156,9 +160,10 @@ export default function AdminProductsPage() {
                                 <button
                                     className={styles.linkButton}
                                     type="button"
+                                    disabled={!product.isActive || mutationStatus === 'loading'}
                                     onClick={() => handleDelete(product.id)}
                                 >
-                                    Удалить
+                                    Снять с продажи
                                 </button>
                             </div>
                         </div>
@@ -168,7 +173,7 @@ export default function AdminProductsPage() {
                     )}
                 </div>
 
-                <form className={styles.form} onSubmit={handleSubmit}>
+                <form ref={formRef} className={styles.form} onSubmit={handleSubmit}>
                     <p className={common.eyebrow}>{editingId ? 'Редактирование' : 'Новый товар'}</p>
                     <h2>{editingId ? 'Обновить карточку' : 'Добавить позицию'}</h2>
                     {mutationError && <div className={styles.error}>{mutationError}</div>}
@@ -195,8 +200,8 @@ export default function AdminProductsPage() {
                             <input
                                 name="price"
                                 type="number"
-                                min="0"
-                                step="1"
+                                min="0.01"
+                                step="0.01"
                                 value={draft.price}
                                 onChange={handleChange}
                                 required
@@ -216,6 +221,22 @@ export default function AdminProductsPage() {
                         </label>
                     </div>
                     <label>
+                        Цоколь
+                        <input name="socket" maxLength={16} placeholder="E27" value={draft.socket} onChange={handleChange} />
+                    </label>
+                    <div className={styles.inlineRow}>
+                        <label>
+                            Мощность, Вт
+                            <input name="watts" type="number" min="0.01" max="9999.99" step="0.01"
+                                value={draft.watts} onChange={handleChange} />
+                        </label>
+                        <label>
+                            Температура, К
+                            <input name="kelvin" type="number" min="1" max="100000" step="1"
+                                value={draft.kelvin} onChange={handleChange} />
+                        </label>
+                    </div>
+                    <label>
                         Ссылка на изображение
                         <input name="imageUrl" value={draft.imageUrl} onChange={handleChange} />
                     </label>
@@ -228,6 +249,7 @@ export default function AdminProductsPage() {
                         />
                         Товар активен
                     </label>
+                    {editingId && <button className={styles.secondaryButton} type="button" onClick={handleCancel}>Отменить правки</button>}
                     <button
                         className={common.primaryButton}
                         type="submit"

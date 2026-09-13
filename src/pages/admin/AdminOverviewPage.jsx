@@ -20,13 +20,9 @@ export default function AdminOverviewPage() {
     const ordersStatus = useSelector(selectAdminOrdersStatus);
 
     useEffect(() => {
-        if (productsStatus === 'idle') {
-            dispatch(fetchAdminProducts());
-        }
-        if (ordersStatus === 'idle') {
-            dispatch(fetchAdminOrders());
-        }
-    }, [dispatch, productsStatus, ordersStatus]);
+        dispatch(fetchAdminProducts());
+        dispatch(fetchAdminOrders());
+    }, [dispatch]);
 
     const activeProducts = products.filter((product) => product.isActive).length;
     const inactiveProducts = products.length - activeProducts;
@@ -34,16 +30,16 @@ export default function AdminOverviewPage() {
         ['new', 'pending'].includes(order.status)
     ).length;
 
+    const soldOut = products.filter(product => product.isActive && product.stock === 0).length;
+    const processing = orders.filter(order => order.status === 'processing').length;
     const isLoading = productsStatus === 'loading' || ordersStatus === 'loading';
 
     return (
         <section className={styles.page}>
             <div className={styles.hero}>
-                <p className={common.eyebrow}>Админ-панель</p>
-                <h1>Управляйте товарами и заказами</h1>
-                <p className={common.lead}>
-                    Подключены микросервисы товаров и заказов. Все действия защищены JWT.
-                </p>
+                <h1>Обзор магазина</h1>
+                {(ordersStatus === 'failed' || productsStatus === 'failed') &&
+                    <p role="alert">Часть данных недоступна. Попробуйте обновить сводку.</p>}
                 <button
                     className={`${common.primaryButton} ${styles.refreshButton}`}
                     type="button"
@@ -71,18 +67,17 @@ export default function AdminOverviewPage() {
                     <p className={styles.cardLabel}>Заказы</p>
                     <strong className={styles.stat}>{orders.length}</strong>
                     <p className={styles.cardHint}>Новых: {newOrders}</p>
-                    <p className={styles.cardHint}>Всего статусов: 5</p>
+                    <p className={styles.cardHint}>В работе: {processing}</p>
                     <Link className={styles.cardLink} to="/admin/orders">
                         Перейти к заказам
                     </Link>
                 </article>
                 <article className={styles.card}>
-                    <p className={styles.cardLabel}>Сервисы</p>
-                    <strong className={styles.stat}>JWT</strong>
-                    <p className={styles.cardHint}>Доступ по токену</p>
-                    <p className={styles.cardHint}>Роли: admin</p>
-                    <Link className={styles.cardLink} to="/admin/orders">
-                        Контроль статусов
+                    <p className={styles.cardLabel}>Нет в наличии</p>
+                    <strong className={styles.stat}>{soldOut}</strong>
+                    <p className={styles.cardHint}>Активные позиции с нулевым остатком</p>
+                    <Link className={styles.cardLink} to="/admin/products">
+                        Обновить остатки
                     </Link>
                 </article>
             </div>

@@ -1,15 +1,19 @@
-.page {
-    min-height: 54vh;
-    display: grid;
-    place-items: center;
-    text-align: center;
-}
-
 .panel {
-    width: min(680px, 100%);
-    text-align: left;
-    padding: 24px;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--surface);
+  max-width: 570px;
+  margin: clamp(20px, 5vw, 70px) auto;
+  text-align: center;
+}
+.panel > svg { color: var(--green); margin-bottom: 14px; }
+.panel p { max-width: 410px; margin-inline: auto; color: var(--muted); }
+.panel dl {
+  padding: clamp(16px, 4vw, 28px);
+  background: var(--tint);
+  border-radius: 18px;
+  margin-block: 24px;
+  text-align: left;
+  font-size: 15px;
+}
+@media (max-width: 560px) {
+  .panel dl { font-size: 13px; }
+  .panel dd { max-width: 60%; }
 }

@@ -14,7 +14,6 @@
     border: 1px solid var(--line);
     background: var(--surface);
     box-shadow: var(--shadow);
-    animation: riseIn 0.6s ease;
 }
 
 .header {
@@ -34,32 +33,4 @@
     background: rgba(184, 66, 44, 0.08);
     color: var(--accent-dark);
     font-weight: 700;
-}
-
-.helper {
-    padding: 14px 16px;
-    border-radius: 12px;
-    border: 1px dashed var(--line);
-    background: #f7f1e8;
-    color: var(--muted);
-    font-size: 13px;
-    display: grid;
-    gap: 4px;
-}
-
-.helper span {
-    font-weight: 800;
-    color: var(--text);
-}
-
-@keyframes riseIn {
-    from {
-        opacity: 0;
-        transform: translateY(16px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }

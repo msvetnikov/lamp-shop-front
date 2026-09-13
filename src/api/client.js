@@ -1,7 +1,6 @@
 export const PRODUCTS_BASE_URL = import.meta.env?.VITE_PRODUCTS_API_URL ?? 'http://127.0.0.1:8001';
 export const ORDERS_BASE_URL = import.meta.env?.VITE_ORDERS_API_URL ?? 'http://127.0.0.1:8002';
 export const AUTH_BASE_URL = import.meta.env?.VITE_AUTH_API_URL ?? 'http://127.0.0.1:8000';
-export const STORE_TOKEN = import.meta.env?.VITE_STORE_TOKEN ?? '';
 
 const messages = {
   'Invalid credentials': 'Неверный логин или пароль.',

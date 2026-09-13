@@ -38,14 +38,9 @@ export default function AdminLoginPage() {
         setForm((current) => ({ ...current, [name]: value }));
     }
 
-    async function handleSubmit(event) {
+    function handleSubmit(event) {
         event.preventDefault();
-        try {
-            await dispatch(login({ username: form.username, password: form.password })).unwrap();
-            navigate(from, { replace: true });
-        } catch {
-            // Errors are handled via redux state.
-        }
+        dispatch(login(form));
     }
 
     return (
@@ -85,10 +80,6 @@ export default function AdminLoginPage() {
                         {isSubmitting ? 'Проверяем доступ…' : 'Войти'}
                     </button>
                 </form>
-                <div className={styles.helper}>
-                    <span>Нет доступа?</span>
-                    <p>Обратитесь к администратору сервиса, чтобы получить учетные данные.</p>
-                </div>
                 <Link className={common.textLink} to="/">
                     Вернуться в магазин
                 </Link>

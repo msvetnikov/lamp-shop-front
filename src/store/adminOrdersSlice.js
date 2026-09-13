@@ -1,4 +1,5 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
+import { logout } from './authSlice.js';
 import { fetchJsonWithAuth, fetchPages, ORDERS_BASE_URL } from '../api/client.js';
 import { normalizeOrder } from './ordersSlice.js';
 
@@ -16,7 +17,8 @@ export const fetchAdminOrders = createAsyncThunk(
         } catch (error) {
             return rejectWithValue(error.message ?? 'Не удалось загрузить заказы');
         }
-    }
+    },
+    { condition: (_, { getState }) => getState().adminOrders.status !== 'loading' }
 );
 
 export const updateAdminOrderStatus = createAsyncThunk(
@@ -51,6 +53,7 @@ const adminOrdersSlice = createSlice({
     reducers: {},
     extraReducers: (builder) => {
         builder
+            .addCase(logout.fulfilled, () => adminOrdersSlice.getInitialState())
             .addCase(fetchAdminOrders.pending, (state) => {
                 state.status = 'loading';
                 state.error = null;

@@ -34,10 +34,8 @@ export default function AdminOrdersPage() {
     const [savingId, setSavingId] = useState(null);
 
     useEffect(() => {
-        if (status === 'idle') {
-            dispatch(fetchAdminOrders());
-        }
-    }, [dispatch, status]);
+        dispatch(fetchAdminOrders());
+    }, [dispatch]);
 
     function handleStatusChange(orderId, value) {
         setDraftStatuses((current) => ({ ...current, [orderId]: value }));
@@ -54,6 +52,7 @@ export default function AdminOrdersPage() {
         try {
             setSavingId(order.id);
             await dispatch(updateAdminOrderStatus({ orderId: order.id, status: nextStatus })).unwrap();
+            setDraftStatuses(current => ({ ...current, [order.id]: undefined }));
         } catch {
             // Errors handled in redux.
         } finally {
@@ -67,12 +66,12 @@ export default function AdminOrdersPage() {
                 <div>
                     <p className={common.eyebrow}>Заказы</p>
                     <h1>Контроль статусов</h1>
-                    <p className={common.lead}>Меняйте статус заказа и отслеживайте историю.</p>
+                    <p className={common.lead}>После отмены заказа товары вернутся на склад.</p>
                 </div>
                 <button
                     className={styles.secondaryButton}
                     type="button"
-                    onClick={() => dispatch(fetchAdminOrders())}
+                    onClick={() => { setDraftStatuses({}); dispatch(fetchAdminOrders()); }}
                     disabled={status === 'loading'}
                 >
                     {status === 'loading' ? 'Обновляем…' : 'Обновить'}
@@ -93,6 +92,8 @@ export default function AdminOrdersPage() {
                             </div>
                             <div className={styles.statusControls}>
                                 <select
+                                    aria-label="Статус заказа"
+                                    disabled={['completed', 'cancelled'].includes(order.status) || updateStatus === 'loading'}
                                     value={getCurrentStatus(order)}
                                     onChange={(event) => handleStatusChange(order.id, event.target.value)}
                                 >
@@ -110,7 +111,7 @@ export default function AdminOrdersPage() {
                                     className={styles.secondaryButton}
                                     type="button"
                                     onClick={() => handleSaveStatus(order)}
-                                    disabled={savingId === order.id || updateStatus === 'loading'}
+                                    disabled={getCurrentStatus(order) === order.status || updateStatus === 'loading'}
                                 >
                                     {savingId === order.id ? 'Сохраняем…' : 'Сохранить'}
                                 </button>
@@ -129,6 +130,7 @@ export default function AdminOrdersPage() {
                             <div>
                                 <p className={styles.label}>Сумма</p>
                                 <strong>{formatPrice(order.totalAmount)}</strong>
+                                <p>{order.payment === 'cash' ? 'Наличными' : 'Картой'} при получении</p>
                             </div>
                         </div>
                         <div className={styles.items}>

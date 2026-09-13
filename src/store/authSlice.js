@@ -10,12 +10,13 @@ function loadAuthState() {
 
     try {
         const stored = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null');
-        if (!stored || typeof stored !== 'object') {
+        if (!stored?.token || !(stored.expiresAt > Date.now())) {
             return { token: null, profile: null };
         }
 
         return {
-            token: stored.token ?? null,
+            token: stored.token,
+            expiresAt: stored.expiresAt,
             profile: stored.profile ?? null
         };
     } catch {
@@ -68,8 +69,9 @@ export const login = createAsyncThunk(
             }
 
             const profile = data.user ?? data.profile ?? { username };
-            saveAuthState({ token, profile });
-            return { token, profile };
+            const session = { token, profile, expiresAt: Date.now() + data.expires_in * 1000 };
+            saveAuthState(session);
+            return session;
         } catch (error) {
             return rejectWithValue(error.message ?? 'Не удалось войти');
         }
@@ -87,6 +89,7 @@ const authSlice = createSlice({
     name: 'auth',
     initialState: {
         token: savedState.token,
+        expiresAt: savedState.expiresAt,
         profile: savedState.profile,
         status: 'idle',
         error: null
@@ -101,6 +104,7 @@ const authSlice = createSlice({
             .addCase(login.fulfilled, (state, action) => {
                 state.status = 'succeeded';
                 state.token = action.payload.token;
+                state.expiresAt = action.payload.expiresAt;
                 state.profile = action.payload.profile;
             })
             .addCase(login.rejected, (state, action) => {
@@ -109,6 +113,7 @@ const authSlice = createSlice({
             })
             .addCase(logout.fulfilled, (state) => {
                 state.token = null;
+                state.expiresAt = null;
                 state.profile = null;
                 state.status = 'idle';
                 state.error = null;

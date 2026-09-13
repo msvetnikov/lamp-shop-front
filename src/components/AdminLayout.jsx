@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../store/authSlice.js';
 import { selectAuthProfile } from '../store/selectors.js';
@@ -12,13 +12,13 @@ export default function AdminLayout() {
     return (
         <div className={styles.shell}>
             <header className={styles.header}>
-                <div className={styles.brandGroup}>
-                    <span className={styles.brandMark}>ADM</span>
+                <Link to="/" className={styles.brandGroup} title="Перейти в магазин">
+                    <img src="/mark.svg" width="38" alt="" />
                     <div>
                         <div className={styles.brandTitle}>СветМаркет</div>
                         <div className={styles.brandSubtitle}>Панель управления</div>
                     </div>
-                </div>
+                </Link>
                 <nav className={styles.nav} aria-label="Навигация администратора">
                     <NavLink
                         to="/admin"
